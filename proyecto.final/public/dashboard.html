@@ -1,0 +1,1001 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Metapixels | Admin Dashboard</title>
+    <!-- Bootstrap 5 -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Orbitron:wght@400;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --bg-color: #05050a;
+        --panel-bg: rgba(10, 12, 20, 0.6);
+        --glass-border: rgba(0, 255, 255, 0.1);
+        --primary-neon: #00f0ff;
+        --secondary-neon: #7000ff;
+        --text-main: #e0e4f5;
+        --text-muted: #8a92b2;
+        --danger-neon: #ff0055;
+        --success-neon: #00ff88;
+      }
+
+      body {
+        background-color: var(--bg-color);
+        background-image:
+          radial-gradient(
+            circle at 15% 50%,
+            rgba(0, 240, 255, 0.05),
+            transparent 25%
+          ),
+          radial-gradient(
+            circle at 85% 30%,
+            rgba(112, 0, 255, 0.05),
+            transparent 25%
+          );
+        color: var(--text-main);
+        font-family: "Inter", sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+        margin: 0;
+      }
+
+      /* Glassmorphism Classes */
+      .glass-panel {
+        background: var(--panel-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+      }
+
+      .chart-container {
+        position: relative;
+        height: 300px;
+      }
+
+      .neon-text {
+        color: var(--primary-neon);
+        text-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+        font-family: "Orbitron", sans-serif;
+      }
+
+      /* Layout */
+      .dashboard-container {
+        display: flex;
+        height: 100vh;
+      }
+
+      /* Sidebar */
+      .sidebar {
+        width: 260px;
+        height: 100%;
+        border-right: 1px solid var(--glass-border);
+        border-radius: 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        z-index: 10;
+      }
+
+      .brand-logo {
+        font-family: "Orbitron", sans-serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 2rem;
+        text-align: center;
+        letter-spacing: 2px;
+      }
+
+      .nav-link {
+        color: var(--text-muted);
+        padding: 12px 20px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+      }
+
+      .nav-link:hover,
+      .nav-link.active {
+        color: var(--primary-neon);
+        background: rgba(0, 240, 255, 0.05);
+        box-shadow: inset 2px 0 0 var(--primary-neon);
+      }
+
+      /* Main Content */
+      .main-content {
+        flex: 1;
+        padding: 20px 40px;
+        overflow-y: auto;
+      }
+
+      /* Header */
+      .top-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 20px;
+        margin-bottom: 30px;
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .admin-profile {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+      }
+
+      .avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: linear-gradient(
+          45deg,
+          var(--primary-neon),
+          var(--secondary-neon)
+        );
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        color: #000;
+      }
+
+      /* Buttons */
+      .btn-neon {
+        background: transparent;
+        color: var(--primary-neon);
+        border: 1px solid var(--primary-neon);
+        padding: 8px 16px;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        font-weight: 600;
+      }
+
+      .btn-neon:hover {
+        background: rgba(0, 240, 255, 0.1);
+        box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        color: var(--primary-neon);
+      }
+
+      .btn-neon-danger {
+        background: transparent;
+        color: var(--danger-neon);
+        border: 1px solid var(--danger-neon);
+      }
+
+      .btn-neon-danger:hover {
+        background: rgba(255, 0, 85, 0.1);
+        box-shadow: 0 0 15px rgba(255, 0, 85, 0.4);
+        color: var(--danger-neon);
+      }
+
+      /* Cards */
+      .stat-card {
+        padding: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: transform 0.3s ease;
+      }
+
+      .stat-card:hover {
+        transform: translateY(-5px);
+        border-color: rgba(0, 240, 255, 0.3);
+      }
+
+      .stat-icon {
+        font-size: 2.5rem;
+        color: var(--primary-neon);
+        opacity: 0.8;
+      }
+
+      /* Tables */
+      .table-responsive {
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--glass-border);
+      }
+
+      .table {
+        color: var(--text-main);
+        margin-bottom: 0;
+        background: var(--panel-bg);
+        backdrop-filter: blur(10px);
+      }
+
+      .table thead th {
+        background: rgba(0, 240, 255, 0.05);
+        border-bottom: 1px solid var(--primary-neon);
+        color: var(--primary-neon);
+        font-weight: 600;
+        padding: 15px;
+      }
+
+      .table tbody td {
+        background: transparent;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        padding: 15px;
+        vertical-align: middle;
+      }
+
+      .table tbody tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--text-main);
+      }
+
+      /* Modals */
+      .modal-content {
+        background: var(--bg-color);
+        border: 1px solid var(--primary-neon);
+        box-shadow: 0 0 30px rgba(0, 240, 255, 0.15);
+      }
+
+      .modal-header {
+        border-bottom: 1px solid var(--glass-border);
+      }
+
+      .modal-footer {
+        border-top: 1px solid var(--glass-border);
+      }
+
+      .form-control,
+      .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--glass-border);
+        color: var(--text-main);
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: var(--primary-neon);
+        box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+        color: var(--text-main);
+      }
+
+      .form-select option {
+        background-color: var(--bg-color);
+        color: var(--text-main);
+      }
+
+      /* Section Visibility */
+      .dashboard-section {
+        display: none;
+        animation: fadeIn 0.4s ease-out;
+      }
+
+      .dashboard-section.active {
+        display: block;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Scrollbar */
+      ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+      }
+      ::-webkit-scrollbar-track {
+        background: var(--bg-color);
+      }
+      ::-webkit-scrollbar-thumb {
+        background: rgba(0, 240, 255, 0.2);
+        border-radius: 4px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: rgba(0, 240, 255, 0.4);
+      }
+
+      /* Mobile adjustment */
+      @media (max-width: 768px) {
+        .dashboard-container {
+          flex-direction: column;
+        }
+        .sidebar {
+          width: 100%;
+          height: auto;
+          border-right: none;
+          border-bottom: 1px solid var(--glass-border);
+        }
+        .main-content {
+          padding: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- Sidebar -->
+      <aside class="sidebar glass-panel">
+        <div class="brand-logo neon-text">METAPIXELS</div>
+        <nav class="nav flex-column mt-4">
+          <a
+            href="#"
+            class="nav-link active"
+            data-target="analytics-section"
+            id="nav-analytics"
+          >
+            <i class="fas fa-chart-line"></i> Analytics
+          </a>
+          <a
+            href="#"
+            class="nav-link"
+            data-target="users-section"
+            id="nav-users"
+          >
+            <i class="fas fa-users"></i> Usuarios
+          </a>
+          <a
+            href="#"
+            class="nav-link"
+            data-target="services-section"
+            id="nav-services"
+          >
+            <i class="fas fa-cogs"></i> Servicios
+          </a>
+          <a
+            href="#"
+            class="nav-link"
+            data-target="contacts-section"
+            id="nav-contacts"
+          >
+            <i class="fas fa-envelope"></i> Mensajes
+          </a>
+        </nav>
+        <div class="mt-auto pt-4">
+          <button class="btn btn-neon-danger w-100" id="btn-logout">
+            <i class="fas fa-sign-out-alt"></i> Cerrar Sesión
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="top-header">
+          <div>
+            <h2
+              class="m-0 neon-text"
+              id="current-section-title"
+              style="font-family: &quot;Inter&quot;, sans-serif"
+            >
+              Analytics Overview
+            </h2>
+            <p class="text-muted small m-0 mt-1">
+              Panel de Administración Avanzado
+            </p>
+          </div>
+          <div class="admin-profile glass-panel px-3 py-2">
+            <div class="text-end d-none d-sm-block">
+              <div class="fw-bold text-white" id="admin-name">Admin User</div>
+              <div class="small text-muted">Superadmin</div>
+            </div>
+            <div class="avatar">
+              <i class="fas fa-user-shield"></i>
+            </div>
+          </div>
+        </header>
+
+        <!-- Analytics Section -->
+        <section id="analytics-section" class="dashboard-section active">
+          <!-- Stats Row -->
+          <div class="row g-4 mb-4" id="stats-container">
+            <div class="col-md-3 col-sm-6">
+              <div class="glass-panel stat-card">
+                <div>
+                  <div class="text-muted small text-uppercase">
+                    Total Usuarios
+                  </div>
+                  <h3 class="neon-text m-0" id="stat-total-users">--</h3>
+                </div>
+                <i class="fas fa-user-astronaut stat-icon"></i>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="glass-panel stat-card">
+                <div>
+                  <div class="text-muted small text-uppercase">
+                    Servicios Activos
+                  </div>
+                  <h3 class="neon-text m-0" id="stat-active-services">--</h3>
+                </div>
+                <i class="fas fa-server stat-icon"></i>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="glass-panel stat-card">
+                <div>
+                  <div class="text-muted small text-uppercase">
+                    Nuevos Mensajes
+                  </div>
+                  <h3 class="neon-text m-0" id="stat-new-messages">--</h3>
+                </div>
+                <i class="fas fa-comment-dots stat-icon"></i>
+              </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+              <div class="glass-panel stat-card">
+                <div>
+                  <div class="text-muted small text-uppercase">Rendimiento</div>
+                  <h3 class="neon-text m-0" id="stat-performance">99.9%</h3>
+                </div>
+                <i class="fas fa-bolt stat-icon"></i>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts -->
+          <div class="row g-4">
+            <div class="col-lg-8">
+              <div class="glass-panel p-4 h-100">
+                <h5 class="mb-4 text-white">Crecimiento de Usuarios</h5>
+
+                <div class="chart-container">
+                  <canvas id="growthChart"></canvas>
+                </div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="glass-panel p-4 h-100">
+                <h5 class="mb-4 text-white">Distribución de Servicios</h5>
+
+                <div class="chart-container">
+                  <canvas id="servicesChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Users Section -->
+        <section id="users-section" class="dashboard-section">
+          <div class="glass-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="m-0 text-white">Gestión de Usuarios</h4>
+              <button
+                class="btn btn-neon"
+                data-bs-toggle="modal"
+                data-bs-target="#userModal"
+                id="btn-add-user"
+              >
+                <i class="fas fa-plus"></i> Nuevo Usuario
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover" id="users-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Email</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="users-tbody">
+                  <!-- Datos inyectados via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services-section" class="dashboard-section">
+          <div class="glass-panel p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+              <h4 class="m-0 text-white">Catálogo de Servicios</h4>
+              <button
+                class="btn btn-neon"
+                data-bs-toggle="modal"
+                data-bs-target="#serviceModal"
+                id="btn-add-service"
+              >
+                <i class="fas fa-plus"></i> Añadir Servicio
+              </button>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-hover" id="services-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Icono</th>
+                    <th>Nombre</th>
+                    <th>Descripción</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="services-tbody">
+                  <!-- Datos inyectados via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Contacts/Messages Section -->
+        <section id="contacts-section" class="dashboard-section">
+          <div class="glass-panel p-4">
+            <h4 class="mb-4 text-white">Bandeja de Entrada de Contacto</h4>
+            <div class="table-responsive">
+              <table class="table table-hover" id="contacts-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Fecha</th>
+                    <th>Remitente</th>
+                    <th>Asunto</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="contacts-tbody">
+                  <!-- Datos inyectados via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- Modal User -->
+    <div class="modal fade" id="userModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+          <div class="modal-header border-bottom-0">
+            <h5 class="modal-title neon-text" id="userModalLabel">Usuario</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="user-form">
+              <input type="hidden" id="user-id" />
+              <div class="mb-3">
+                <label class="form-label text-muted">Nombre Completo</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="user-name"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted">Correo Electrónico</label>
+                <input
+                  type="email"
+                  class="form-control"
+                  id="user-email"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted"
+                  >Contraseña (Solo para nuevo o cambiar)</label
+                >
+                <input
+                  type="password"
+                  class="form-control"
+                  id="user-password"
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted">Rol</label>
+                <select class="form-select" id="user-role">
+                  <option value="user">Usuario</option>
+                  <option value="admin">Administrador</option>
+                </select>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-top-0">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancelar
+            </button>
+            <button type="button" class="btn btn-neon" id="btn-save-user">
+              Guardar Cambios
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Service -->
+    <div class="modal fade" id="serviceModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+          <div class="modal-header border-bottom-0">
+            <h5 class="modal-title neon-text" id="serviceModalLabel">
+              Servicio
+            </h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="service-form">
+              <input type="hidden" id="service-id" />
+              <div class="mb-3">
+                <label class="form-label text-muted">Nombre del Servicio</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="service-name"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted"
+                  >Clase de Icono (FontAwesome, ej. fa-code)</label
+                >
+                <input
+                  type="text"
+                  class="form-control"
+                  id="service-icon"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted">Descripción</label>
+                <textarea
+                  class="form-control"
+                  id="service-description"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer border-top-0">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-bs-dismiss="modal"
+            >
+              Cancelar
+            </button>
+            <button type="button" class="btn btn-neon" id="btn-save-service">
+              Guardar Servicio
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Message Read -->
+    <div class="modal fade" id="messageModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content glass-panel">
+          <div class="modal-header border-bottom-0">
+            <h5 class="modal-title neon-text">Detalle del Mensaje</h5>
+            <button
+              type="button"
+              class="btn-close btn-close-white"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <div class="mb-2">
+              <strong>De:</strong>
+              <span id="msg-sender" class="text-white"></span>
+            </div>
+            <div class="mb-2">
+              <strong>Email:</strong>
+              <span id="msg-email" class="text-info"></span>
+            </div>
+            <hr class="border-secondary" />
+            <p id="msg-content" class="text-light"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const API = 'http://localhost:3000/api';
+
+// ================================
+// VERIFICAR QUE ES ADMIN
+// ================================
+const usuario = JSON.parse(localStorage.getItem('usuario') || '{}');
+const token = localStorage.getItem('token');
+
+if (!token || usuario.rol !== 'admin') {
+  window.location.href = '/';
+}
+
+document.getElementById('admin-name').textContent = usuario.nombre || 'Admin';
+
+// ================================
+// NAVEGACIÓN SIDEBAR
+// ================================
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('.dashboard-section');
+const titleElement = document.getElementById('current-section-title');
+
+navLinks.forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    navLinks.forEach(l => l.classList.remove('active'));
+    link.classList.add('active');
+    const targetId = link.getAttribute('data-target');
+    sections.forEach(sec => sec.classList.remove('active'));
+    document.getElementById(targetId).classList.add('active');
+    titleElement.innerText = link.innerText.trim();
+    loadSectionData(targetId);
+  });
+});
+
+// ================================
+// CARGAR DATOS SEGÚN SECCIÓN
+// ================================
+function loadSectionData(sectionId) {
+  if (sectionId === 'users-section') cargarUsuarios();
+  else if (sectionId === 'services-section') cargarServicios();
+  else if (sectionId === 'contacts-section') cargarMensajes();
+  else if (sectionId === 'analytics-section') cargarStats();
+}
+
+// ================================
+// STATS
+// ================================
+async function cargarStats() {
+  const [usuarios, servicios, mensajes] = await Promise.all([
+    fetch(`${API}/usuarios`).then(r => r.json()),
+    fetch(`${API}/servicios`).then(r => r.json()),
+    fetch(`${API}/contacto`).then(r => r.json())
+  ]);
+  document.getElementById('stat-total-users').textContent = usuarios.length;
+  document.getElementById('stat-active-services').textContent = servicios.length;
+  document.getElementById('stat-new-messages').textContent = mensajes.length;
+}
+
+// ================================
+// USUARIOS
+// ================================
+async function cargarUsuarios() {
+  const data = await fetch(`${API}/usuarios`).then(r => r.json());
+  const tbody = document.getElementById('users-tbody');
+  tbody.innerHTML = '';
+  data.forEach(u => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${u.id}</td>
+        <td>${u.nombre}</td>
+        <td>${u.email}</td>
+        <td><span class="badge" style="background:rgba(0,240,255,0.2);color:#00f0ff">${u.rol}</span></td>
+        <td><span class="badge bg-success">Activo</span></td>
+        <td>
+          <button class="btn btn-sm btn-neon me-1" onclick="editarUsuario(${u.id},'${u.nombre}','${u.email}','${u.rol}')">
+            <i class="fas fa-edit"></i>
+          </button>
+          <button class="btn btn-sm btn-neon-danger" onclick="borrarUsuario(${u.id})">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+// ================================
+// SERVICIOS
+// ================================
+async function cargarServicios() {
+  const data = await fetch(`${API}/servicios`).then(r => r.json());
+  const tbody = document.getElementById('services-tbody');
+  tbody.innerHTML = '';
+  data.forEach(s => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${s.id}</td>
+        <td><i class="fas fa-star" style="color:#00f0ff"></i></td>
+        <td>${s.nombre}</td>
+        <td>${s.descripcion}</td>
+        <td>
+          <button class="btn btn-sm btn-neon-danger" onclick="borrarServicio(${s.id})">
+            <i class="fas fa-trash"></i>
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+// ================================
+// MENSAJES
+// ================================
+async function cargarMensajes() {
+  const data = await fetch(`${API}/contacto`).then(r => r.json());
+  const tbody = document.getElementById('contacts-tbody');
+  tbody.innerHTML = '';
+  data.forEach(m => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${m.id}</td>
+        <td>${m.id}</td>
+        <td>${m.nombre}</td>
+        <td>${m.email}</td>
+        <td><span class="badge" style="background:rgba(0,240,255,0.2);color:#00f0ff">Nuevo</span></td>
+        <td>
+          <button class="btn btn-sm btn-neon" onclick="verMensaje('${m.nombre}','${m.email}','${m.mensaje}')">
+            <i class="fas fa-eye"></i>
+          </button>
+        </td>
+      </tr>`;
+  });
+}
+
+// ================================
+// ACCIONES USUARIOS
+// ================================
+function editarUsuario(id, nombre, email, rol) {
+  document.getElementById('user-id').value = id;
+  document.getElementById('user-name').value = nombre;
+  document.getElementById('user-email').value = email;
+  document.getElementById('user-role').value = rol === 'admin' ? 'admin' : 'user';
+  document.getElementById('userModalLabel').textContent = 'Editar Usuario';
+  new bootstrap.Modal(document.getElementById('userModal')).show();
+}
+
+async function borrarUsuario(id) {
+  if (!confirm('¿Seguro que deseas borrar este usuario?')) return;
+  await fetch(`${API}/usuarios/${id}`, { method: 'DELETE' });
+  cargarUsuarios();
+}
+
+document.getElementById('btn-save-user').addEventListener('click', async () => {
+  const id = document.getElementById('user-id').value;
+  const nombre = document.getElementById('user-name').value;
+  const email = document.getElementById('user-email').value;
+  const password = document.getElementById('user-password').value;
+  const rol_id = document.getElementById('user-role').value === 'admin' ? 1 : 2;
+
+  const body = { nombre, email, rol_id };
+  if (password) body.password = password;
+
+  await fetch(`${API}/usuarios/${id}`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+
+  bootstrap.Modal.getInstance(document.getElementById('userModal')).hide();
+  cargarUsuarios();
+});
+
+// ================================
+// ACCIONES SERVICIOS
+// ================================
+async function borrarServicio(id) {
+  if (!confirm('¿Seguro que deseas borrar este servicio?')) return;
+  await fetch(`${API}/servicios/${id}`, { method: 'DELETE' });
+  cargarServicios();
+}
+
+document.getElementById('btn-save-service').addEventListener('click', async () => {
+  const nombre = document.getElementById('service-name').value;
+  const descripcion = document.getElementById('service-description').value;
+
+  await fetch(`${API}/servicios`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nombre, descripcion })
+  });
+
+  bootstrap.Modal.getInstance(document.getElementById('serviceModal')).hide();
+  cargarServicios();
+});
+
+// ================================
+// VER MENSAJE
+// ================================
+function verMensaje(nombre, email, mensaje) {
+  document.getElementById('msg-sender').textContent = nombre;
+  document.getElementById('msg-email').textContent = email;
+  document.getElementById('msg-content').textContent = mensaje;
+  new bootstrap.Modal(document.getElementById('messageModal')).show();
+}
+
+// ================================
+// CERRAR SESIÓN
+// ================================
+document.getElementById('btn-logout').addEventListener('click', () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('usuario');
+  window.location.href = '/';
+});
+
+// ================================
+// GRÁFICAS
+// ================================
+document.addEventListener('DOMContentLoaded', () => {
+  cargarStats();
+
+  const ctxGrowth = document.getElementById('growthChart').getContext('2d');
+  new Chart(ctxGrowth, {
+    type: 'bar',
+    data: {
+      labels: ['Ene','Feb','Mar','Abr','May','Jun','Jul'],
+      datasets: [{
+        label: 'Nuevos Usuarios',
+        data: [150,230,210,320,290,410,380],
+        backgroundColor: 'rgba(0,240,255,0.2)',
+        borderColor: '#00F0FF',
+        borderWidth: 1,
+        borderRadius: 4
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8A92B2' } },
+        x: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8A92B2' } }
+      }
+    }
+  });
+
+  const ctxServices = document.getElementById('servicesChart').getContext('2d');
+  new Chart(ctxServices, {
+    type: 'doughnut',
+    data: {
+      labels: ['Desarrollo Web','Apps Móviles','Ciberseguridad'],
+      datasets: [{
+        data: [55,30,15],
+        backgroundColor: ['#00F0FF','#7000FF','#FF0055'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#E0E4F5' } } }
+    }
+  });
+});
+</script>
+  </body>
+</html>
